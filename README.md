@@ -1,110 +1,41 @@
-# JClarity
+ JClarity
 
-**JClarity** — студия обработки фото и видео на GPU-шейдерах. Шейдеры пишутся на **Slang** или GLSL и компилируются через `slangc`; применяются к материалу на **таймлайне со слоями** и экспортируются в PNG, JPEG, GIF, MP4, MOV (ProRes), WebM и другие форматы. Рядом — **песочница шейдеров**, обязательный **Hot Reload** и интерфейс для **ИИ-агентов** (REST API и MCP-сервер).
+Slang-compiled GLSL shader previewer, multi-layer timeline studio, shader sandbox, and media export pipeline with hot reload and an MCP server.
 
-## Возможности
+## Features
 
-### Студия (`/`)
+- **Multi-Layer Timeline Studio**: Compose video, image, and test-card clips across layers with blend modes (`normal`, `add`, `screen`, `multiply`), opacity, per-clip shader chains, and master post-processing passes.
+- **Interactive Canvas Transforms**: Scale, move (`X`/`Y`), and rotate clips directly on the preview canvas (or via clip inspector controls) with matching server-side export.
+- **Shader Sandbox**: Edit `.slang` / `.glsl` shaders with live WebGL2 preview, parameter annotations (`@ui`), and hot reload.
+- **Export & MCP**: Render to PNG, GIF, WebM, MP4, or image sequences via ModernGL + FFmpeg, or drive pipelines via REST and the built-in `/mcp` server.
 
-- **Таймлайн со слоями.** Фото, видео и тест-карты — клипы на дорожках. Клипы двигаются, обрезаются за края, режутся по плейхеду, дублируются, переносятся между слоями; у слоя есть видимость, звук, блокировка, непрозрачность и режим наложения (обычный / сложение / экран / умножение). Привязка к краям соседних клипов и плейхеду, отмена и повтор правок (до 80 шагов).
-- **Две цепочки шейдеров.** У каждого клипа — своя; «общая» цепочка применяется один раз к результату наложения всех слоёв. Карточка «Конвейер шейдеров» переключается между ними. Любой шейдер можно добавить в цепочку, включить/выключить, свернуть, настроить ползунками (параметры берутся из аннотаций `@param`).
-- **Предпросмотр в браузере (WebGL2)** считает кадр теми же формулами, что и экспорт на сервере, — результат совпадает с экспортом (это проверяется попиксельно в браузерных тестах). Режимы: результат, оригинал, сравнение со шторкой, разница, альфа-канал, UV; пиксельный инспектор; снимок кадра.
-- **Перетаскивание откуда угодно.** Файлы изображений и видео (тип определяется по **содержимому**, а не по расширению) становятся клипами; `.slang`/`.glsl` — проходами; `.json` — пайплайнами. Из медиатеки клип можно перетащить на любую дорожку в нужное время.
-- **Экспорт** всего таймлайна одним файлом, **каждого клипа отдельным файлом** или только выбранного клипа; кадр под плейхедом — в любой формат-изображение. Форматы: PNG, JPEG, WebP, TIFF, BMP · GIF, APNG, анимированный WebP · MP4 (H.264, H.265), MOV (ProRes 422 HQ, ProRes 4444 с альфой, H.264), WebM VP9 с альфой, MKV FFV1 без потерь · PNG-последовательность (ZIP). Звук видеоклипов сохраняется и складывается по слоям.
-- **Проект сохраняется сам**: после перезагрузки страницы возвращаются слои, клипы, шейдеры с параметрами, выделение, масштаб и настройки экспорта. Файлы и шейдеры, которых уже нет на сервере, аккуратно убираются из проекта с уведомлением.
-- **Пайплайны-пресеты**: цепочку шейдеров клипа можно сохранить в `pipelines/` и загрузить на любой другой клип.
+## Prerequisites
 
-Горячие клавиши (работают и в русской раскладке):
+- **Python 3.10+**
+- **`slangc` (Slang Compiler) — must be installed separately**:
+  JClarity does not bundle `slangc` inside the Python package. Install the [Slang release](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2Fshader-slang%2Fslang%2Freleases) for your OS and either:
+  - add `slangc` to your system `PATH`,
+  - place it in `.tools/slang/`,
+  - set `JCLARITY_SLANGC_PATH=/path/to/slangc`, or
+  - configure `slangc_path` in `jclarity.toml`.
+- **FFmpeg / FFprobe** (required for video/audio decoding and export): install system-wide on `PATH`, or install the optional `imageio-ffmpeg` extra.
 
-| Клавиши | Действие |
-|---|---|
-| `Пробел` | пуск / пауза |
-| `←` `→` · `Shift` + `←` `→` | на кадр · на секунду |
-| `Home` · `End` | в начало · на последний кадр |
-| `S` | разрезать клипы под плейхедом (выбранные; если среди выбранных таких нет — все) |
-| `Delete` · `Shift`+`Delete` | удалить · удалить и сдвинуть следующие клипы |
-| `Ctrl`+`D` | дублировать выбранные клипы |
-| `Ctrl`+`Z` · `Ctrl`+`Shift`+`Z` (`Ctrl`+`Y`) | отменить · повторить |
-| `Ctrl`+`A` | выделить все клипы |
-| `M` · `L` | звук вкл/выкл · зацикливание |
-| `+` · `−` · `Ctrl` + колесо | масштаб таймлайна |
-| `1` … `6` | режим просмотра: результат, оригинал, сравнение, разница, альфа, UV |
-| `Ctrl`+`Enter` | обработать и сохранить |
-
-### Песочница шейдеров (`/sandbox`)
-
-Редактор кода с подсветкой ошибок Slang, консолью диагностики и инспектором скомпилированного GLSL; режимы отладки (оригинал, шторка, разница, альфа, UV-сетка), управление временем, сохранение шейдера в `shaders/`. Предпросмотр не гаснет: при ошибке остаётся последняя работающая версия.
-
-### Slang
-
-`.slang` и `.glsl` компилируются через `slangc` (рефлексия `-reflection-json` + аннотации `@param` → слайдеры в интерфейсе и схемы параметров для ИИ), ошибки приходят с номерами строк и колонок вашего исходника.
-
-### Hot Reload
-
-`watchdog` следит за `shaders/`, `pipelines/` и статикой: изменённый шейдер мгновенно перекомпилируется и обновляется в открытых вкладках по WebSocket, страница не перезагружается. Код Python перезагружается перезапуском сервера (`uvicorn --reload`).
-
-### Для ИИ-агентов
-
-- **MCP-сервер** (`stdio` и Streamable HTTP на `/mcp`): написать шейдер → скомпилировать → *увидеть* результат (PNG) → сохранить → обработать и экспортировать. Инструменты для таймлайна: `inspect_timeline`, `split_clip`, слои и клипы в `run_pipeline` / `render_preview`. Готовые конфигурации для Claude Desktop, Cursor, Cline и Claude Code — в карточке «MCP» в студии.
-- **REST API** — `http://127.0.0.1:8420/docs` (OpenAPI): `/api/shaders/*`, `/api/media/*`, `/api/pipeline/{validate,preview,timeline,execute}`, `/api/jobs`, `/api/pipelines`, `/api/ai/*`.
-- Декларативный формат пайплайна `PipelineSpec` (JSON): один вход с цепочкой проходов **или** таймлайн из `layers` и `clips`. Подробности — в [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## Установка
-
-### Windows (автоматически)
-
-1. Распакуйте архив.
-2. Запустите двойным кликом **`install_windows.bat`** — скрипт проверит или установит Python 3.10+ и FFmpeg (через `winget`), создаст `.venv`, поставит зависимости и скачает последний релиз Shader Slang (`slangc`) в `.tools\slang\`, прописав путь в `jclarity.toml`.
-3. Для запуска нажмите **`run_windows.bat`**.
-
-### Linux / macOS / вручную
+## Installation & Quick Start
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"          # добавьте ".[ffmpeg]", если системного FFmpeg нет
-
-./install.sh                     # скачает slangc в .tools/slang (или укажите путь в jclarity.toml / JCLARITY_SLANGC_PATH)
-slangc -v && ffmpeg -version
-
-python run.py                    # запуск с Hot Reload
+pip install -e .
+# Optional: bundled ffmpeg if not installed system-wide
+pip install -e ".[ffmpeg]"
 ```
 
-Откройте в браузере:
-
-- **Студия**: <http://127.0.0.1:8420/>
-- **Песочница шейдеров**: <http://127.0.0.1:8420/sandbox>
-- **OpenAPI**: <http://127.0.0.1:8420/docs>
-
-MCP для настольных клиентов запускается командой `python -m jclarity.mcp_server` (или `jclarity-mcp`).
-
-## Тесты
+Run the server and open Studio in your browser (`http://127.0.0.1:8420`):
 
 ```bash
-pytest --ignore=tests/test_browser.py     # сервер: компилятор, конвейер, таймлайн, экспорт, API, MCP, GPU-рендер
+python run.py --open
 ```
 
-Тесты, которым нужен `slangc`, FFmpeg или OpenGL-контекст, пропускаются, если их нет. Браузерные тесты запускают настоящий Chromium (WebGL2, программный `swiftshader` — GPU не нужен):
+Verify environment (`slangc`, `ffmpeg`, OpenGL context):
 
 ```bash
-pip install -e ".[browser-tests]" && playwright install chromium
-pytest -m browser                          # студия, таймлайн, сессия, экспорт, паритет с серверным рендером
-```
-
-Проверка чистой логики модели таймлайна (`tests/test_timeline_model_js.py`) использует Node.js и пропускается, если его нет.
-
-## Структура проекта
-
-```
-jclarity/
-  compiler/      компиляция Slang/GLSL, диагностика, аннотации @param
-  pipeline/      PipelineSpec, таймлайн, движок рендера, очередь заданий, хранилище пайплайнов
-  media/         GPU-рендерер (ModernGL), компоновка слоёв, FFmpeg, форматы, проба файлов, прокси, тест-карты
-  ai/            инструменты для ИИ, руководство по написанию шейдеров, оркестратор
-  mcp_server/    MCP-сервер (stdio / Streamable HTTP)
-  hot_reload/    наблюдатель файлов и рассылка событий
-  web/           FastAPI-приложение и статика: studio.html, sandbox.html, js/, css/
-shaders/         ваши шейдеры (.slang / .glsl)
-pipelines/       сохранённые пайплайны-пресеты (.json)
-tests/           pytest (серверные и браузерные тесты)
+python run.py --check
 ```
