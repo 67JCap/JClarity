@@ -1,0 +1,47 @@
+{
+  "name": "desert_heat_mirage",
+  "description": "Знойный мираж: тепловое марево и тёплая цветокоррекция",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "haze",
+      "shader_name": "heat_haze.slang",
+      "enabled": true,
+      "params": {
+        "u_strength": 0.009,
+        "u_speed": 4.5,
+        "u_scale": 24.0
+      }
+    },
+    {
+      "id": "leaks",
+      "shader_name": "light_leaks.slang",
+      "enabled": true,
+      "params": {
+        "u_intensity": 0.4,
+        "u_speed": 0.5,
+        "u_warm": [
+          1.0,
+          0.55,
+          0.2
+        ],
+        "u_cool": [
+          1.0,
+          0.75,
+          0.35
+        ]
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "desert_heat_mirage",
+    "quality_crf": 18
+  }
+}

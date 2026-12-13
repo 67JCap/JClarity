@@ -1,0 +1,35 @@
+{
+  "name": "golden_sunset_film",
+  "description": "Тёплый закат: Golden Hour, мягкое свечение и киноплёнка",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720
+  },
+  "passes": [
+    {
+      "id": "gold",
+      "shader_name": "golden_hour.slang",
+      "enabled": true,
+      "params": {
+        "u_warmth": 0.7,
+        "u_glow": 0.4
+      }
+    },
+    {
+      "id": "grade",
+      "shader_name": "film_grade.slang",
+      "enabled": true,
+      "params": {
+        "u_contrast": 1.08,
+        "u_saturation": 1.12,
+        "u_vignette": 0.28,
+        "u_grain": 0.02
+      }
+    }
+  ],
+  "export": {
+    "format": "png",
+    "output_name": "golden_sunset_film"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "chill_liquid_harmony",
+  "description": "Чиловое жидкое преломление с мягким свечением и плавным качанием",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 4.0
+  },
+  "passes": [
+    {
+      "id": "liq",
+      "shader_name": "liquid_refraction.slang",
+      "enabled": true,
+      "params": {
+        "u_strength": 0.032,
+        "u_scale": 4.5,
+        "u_speed": 0.85,
+        "u_dispersion": 0.4
+      }
+    },
+    {
+      "id": "bloom",
+      "shader_name": "bloom_glow.slang",
+      "enabled": true,
+      "params": {
+        "u_threshold": 0.6,
+        "u_intensity": 0.75,
+        "u_radius": 5.0
+      }
+    },
+    {
+      "id": "sway",
+      "shader_name": "screen_sway.slang",
+      "enabled": true,
+      "params": {
+        "u_angle": 1.6,
+        "u_sway_x": 0.01,
+        "u_sway_y": 0.008,
+        "u_speed": 1.1,
+        "u_zoom": 1.05
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "chill_liquid_harmony",
+    "quality_crf": 18
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "analog_light_leaks",
+  "description": "Аналоговая плёнка с живыми засветками и мягким зерном",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "grade",
+      "shader_name": "film_grade.slang",
+      "enabled": true,
+      "params": {
+        "u_contrast": 1.12,
+        "u_saturation": 1.08,
+        "u_vignette": 0.3,
+        "u_grain": 0.03
+      }
+    },
+    {
+      "id": "leaks",
+      "shader_name": "light_leaks.slang",
+      "enabled": true,
+      "params": {
+        "u_intensity": 0.7,
+        "u_speed": 0.8,
+        "u_warm": [
+          1.0,
+          0.48,
+          0.18
+        ],
+        "u_cool": [
+          0.95,
+          0.25,
+          0.55
+        ]
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "analog_light_leaks",
+    "quality_crf": 18
+  }
+}

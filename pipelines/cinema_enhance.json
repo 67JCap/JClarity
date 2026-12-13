@@ -1,0 +1,40 @@
+{
+  "name": "cinema_enhance",
+  "description": "Пример 2-проходного ИИ-конвейера: цветокоррекция + ретро-аберрация",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "pass_1_grade",
+      "shader_name": "film_grade.slang",
+      "enabled": true,
+      "params": {
+        "u_contrast": 1.18,
+        "u_saturation": 1.12,
+        "u_vignette": 0.35,
+        "u_grain": 0.03
+      }
+    },
+    {
+      "id": "pass_2_crt",
+      "shader_name": "crt_retro.slang",
+      "enabled": true,
+      "params": {
+        "u_aberration": 0.003,
+        "u_scanlines": 0.18,
+        "u_curvature": 0.08
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "cinema_demo",
+    "preserve_audio": true,
+    "quality_crf": 18
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "corrupted_datastream",
+  "description": "Повреждённый цифровой поток: блочный глитч + ЭЛТ",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "glitch",
+      "shader_name": "glitch_blocks.slang",
+      "enabled": true,
+      "params": {
+        "u_intensity": 0.45,
+        "u_blocks": 18.0,
+        "u_speed": 12.0
+      }
+    },
+    {
+      "id": "crt",
+      "shader_name": "crt_retro.slang",
+      "enabled": true,
+      "params": {
+        "u_aberration": 0.004,
+        "u_scanlines": 0.25,
+        "u_curvature": 0.08
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "corrupted_datastream",
+    "quality_crf": 18
+  }
+}

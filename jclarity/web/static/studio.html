@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JClarity — Студия</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%235b8cff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/studio.css">
+  <link rel="stylesheet" href="/static/css/timeline.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-dot"></span>JClarity</a>
+  <nav class="nav">
+    <a class="active" href="/">Студия</a>
+    <a href="/sandbox">Песочница шейдеров</a>
+    <a href="/docs" target="_blank" rel="noopener">API&nbsp;↗</a>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="chipSlang" title="Компилятор Shader Slang">Slang…</span>
+    <span class="chip" id="chipFfmpeg" title="FFmpeg нужен для видео и анимации">FFmpeg…</span>
+    <span class="chip chip-btn" id="chipHot" title="Горячая перезагрузка шейдеров, интерфейса и кода">Hot Reload…</span>
+  </div>
+</header>
+
+<main class="studio">
+  <!-- ============================== ЛЕВАЯ КОЛОНКА ============================== -->
+  <aside class="col col-left">
+    <section class="card" id="cardSource">
+      <div class="card-h"><span class="num">1</span> Медиатека <span class="spacer"></span><span class="badge" id="mediaCount">0</span></div>
+      <div class="card-b">
+        <div class="dz" id="dz" tabindex="0" role="button" aria-label="Выбрать файлы или перетащить их сюда">
+          <div class="dz-icon"></div>
+          <div class="dz-title">Перетащите сюда файлы</div>
+          <div class="dz-sub">фото и видео — сразу на таймлайн, по одному клипу на файл<br>шейдер (.slang / .glsl) и пайплайн (.json) — в проект</div>
+          <div class="row" style="justify-content:center; margin-top:10px">
+            <button class="btn sm" id="btnPick" type="button">Выбрать файлы…</button>
+          </div>
+          <input type="file" id="filePick" multiple hidden>
+        </div>
+        <div class="progress" id="uploadProgress" hidden style="margin-top:8px"><i></i></div>
+        <div class="row" style="margin-top:8px">
+          <label class="field grow">Тест-карта
+            <select id="testVariant">
+              <option value="colorbars">Цветные полосы + резкость</option>
+              <option value="gradient">Градиент (проверка UV)</option>
+              <option value="checker">Шахматка</option>
+              <option value="alpha">Прозрачность (альфа)</option>
+            </select>
+          </label>
+          <button class="btn sm" id="btnTestcard" type="button" title="Добавить тест-карту клипом на активный слой" style="align-self:flex-end">＋ Клип</button>
+        </div>
+        <div class="media-list" id="mediaList"></div>
+      </div>
+    </section>
+
+    <section class="card" id="cardClip" hidden>
+      <div class="card-h"><span class="num">2</span> Клип <span class="spacer"></span><span class="badge" id="clipBadge"></span></div>
+      <div class="card-b" id="clipBody"></div>
+    </section>
+
+    <section class="card" id="cardPipeline">
+      <div class="card-h"><span class="num">3</span> Конвейер шейдеров <span class="spacer"></span><span class="badge" id="passCount">0</span></div>
+      <div class="card-b">
+        <div class="seg scope-seg" id="scopeSeg" role="tablist" aria-label="К чему применяются шейдеры">
+          <button data-scope="clip" class="on" title="Шейдеры только выбранного клипа">Выбранный клип</button>
+          <button data-scope="master" title="Общие шейдеры: применяются один раз к результату наложения всех слоёв">Все слои</button>
+        </div>
+        <div class="small muted scope-hint" id="scopeHint"></div>
+        <div class="row">
+          <div class="shader-picker grow" id="addShaderPicker">
+            <input type="text" id="addShaderInput" placeholder="Имя шейдера…" autocomplete="off" spellcheck="false" title="Введите имя или описание шейдера">
+            <div class="shader-hints" id="addShaderHints" hidden></div>
+          </div>
+          <button class="btn primary" id="btnAddPass" type="button">+ Добавить</button>
+        </div>
+        <div class="row small" style="margin:6px 0 10px">
+          <a href="/sandbox?new=1" title="Создать новый шейдер">＋ Новый шейдер в песочнице</a>
+          <span class="spacer grow"></span>
+          <button class="btn xs ghost" id="btnChainToAll" type="button" title="Скопировать шейдеры выбранного клипа во все остальные клипы (их собственные цепочки будут заменены)">На все клипы</button>
+          <button class="btn xs ghost" id="btnCollapseAll" type="button">Свернуть всё</button>
+        </div>
+        <div id="passList"></div>
+        <div class="sep"></div>
+        <div class="row">
+          <div class="shader-picker grow" id="presetPicker">
+            <input type="text" id="presetInput" placeholder="Поиск пресета…" autocomplete="off" spellcheck="false" title="Введите название, описание или шейдер пресета">
+            <div class="shader-hints" id="presetHints" hidden></div>
+          </div>
+          <button class="btn sm" id="btnPresetLoad" type="button">Загрузить</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm grow" id="btnPresetSave" type="button">Сохранить текущий…</button>
+          <button class="btn sm danger" id="btnPresetDelete" type="button" title="Удалить выбранный пайплайн">✕</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============================== ЦЕНТР ============================== -->
+  <section class="col col-center">
+    <div class="toolbar">
+      <div class="seg" id="viewSeg" role="tablist" aria-label="Режим просмотра">
+        <button data-mode="result" class="on" title="Результат (1)">Результат</button>
+        <button data-mode="source" title="Оригинал (2)">Оригинал</button>
+        <button data-mode="split" title="Сравнение до/после (3)">Сравнение</button>
+        <button data-mode="diff" title="Разница |результат − оригинал| (4)">Разница</button>
+        <button data-mode="alpha" title="Альфа-канал (5)">Альфа</button>
+        <button data-mode="uv" title="Сетка UV и оси (6)">UV</button>
+      </div>
+      <span class="grow"></span>
+      <button class="btn sm" id="btnInspect" type="button" title="Пиксель-инспектор: значения RGBA под курсором">Пиксель</button>
+      <select id="zoomSelect" style="width:96px" title="Масштаб">
+        <option value="fit">Вписать</option><option value="0.25">25%</option><option value="0.5">50%</option>
+        <option value="1">100%</option><option value="2">200%</option>
+      </select>
+      <button class="btn sm" id="btnSnap" type="button" title="Сохранить текущий кадр результата в PNG">Кадр</button>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="glCanvas" width="1280" height="720"></canvas>
+        <div class="clip-transform" id="clipTransform" hidden>
+          <div class="clip-box" id="clipBox">
+            <span class="clip-handle nw" data-corner="nw" title="Потяните, чтобы изменить масштаб (двойной клик — сброс)"></span>
+            <span class="clip-handle ne" data-corner="ne" title="Потяните, чтобы изменить масштаб (двойной клик — сброс)"></span>
+            <span class="clip-handle sw" data-corner="sw" title="Потяните, чтобы изменить масштаб (двойной клик — сброс)"></span>
+            <span class="clip-handle se" data-corner="se" title="Потяните, чтобы изменить масштаб (двойной клик — сброс)"></span>
+            <span class="clip-rot-stem"></span>
+            <span class="clip-handle rot" data-action="rotate" title="Потяните, чтобы повернуть (Shift — шаг 15°, двойной клик — сброс)"></span>
+            <span class="clip-scale-tag" id="clipScaleTag">100%</span>
+          </div>
+        </div>
+      </div>
+      <div class="overlay-msg" id="banners"></div>
+      <div class="inspector" id="inspector" hidden></div>
+    </div>
+    <div class="tl-resizer" id="tlResizer" title="Потяните, чтобы изменить высоту таймлайна" role="separator" aria-orientation="horizontal"></div>
+    <section class="timeline" id="timeline" aria-label="Таймлайн">
+      <div class="tl-bar">
+        <div class="tl-group">
+          <button class="btn icon" id="btnPlay" type="button" title="Пуск / пауза (Пробел)"></button>
+          <button class="btn icon ghost" id="btnToStart" type="button" title="В начало (Home)"></button>
+          <button class="btn icon ghost" id="btnStepBack" type="button" title="Кадр назад (←)"></button>
+          <button class="btn icon ghost" id="btnStepFwd" type="button" title="Кадр вперёд (→)"></button>
+          <button class="btn icon ghost" id="btnToEnd" type="button" title="В конец (End)"></button>
+          <span class="mono small tl-time" id="timeLabel">0:00.00 / 0:00.0</span>
+        </div>
+        <div class="tl-group tl-tools">
+          <button class="btn sm" id="btnSplit" type="button" title="Разрезать клип на плейхеде (S). Режет выбранные клипы, а если ничего не выбрано — все клипы под плейхедом"></button>
+          <button class="btn sm" id="btnDelete" type="button" title="Удалить выбранные клипы (Delete). Shift+Delete — удалить и сдвинуть следующие клипы"></button>
+          <button class="btn sm ghost" id="btnRippleDelete" type="button" title="Удалить со сдвигом: следующие клипы слоя займут освободившееся место (Shift+Delete)"></button>
+          <button class="btn sm ghost" id="btnDuplicate" type="button" title="Дублировать клип (Ctrl+D)"></button>
+          <span class="tl-sep"></span>
+          <button class="btn sm ghost" id="btnUndo" type="button" title="Отменить (Ctrl+Z)"></button>
+          <button class="btn sm ghost" id="btnRedo" type="button" title="Повторить (Ctrl+Shift+Z)"></button>
+          <span class="tl-sep"></span>
+          <button class="btn sm" id="btnAddLayer" type="button" title="Добавить слой сверху"></button>
+        </div>
+        <span class="grow"></span>
+        <div class="tl-group">
+          <button class="btn icon ghost" id="btnSnapTl" type="button" title="Привязка к краям клипов и плейхеду"></button>
+          <button class="btn icon ghost" id="btnMute" type="button" title="Звук (M)"></button>
+          <button class="btn icon ghost" id="btnLoop" type="button" title="Зациклить таймлайн (L)"></button>
+          <span class="mono small muted" id="fpsLabel" title="FPS предпросмотра · разрешение · число активных проходов"></span>
+          <span class="tl-sep"></span>
+          <button class="btn icon ghost" id="btnZoomOut" type="button" title="Уменьшить масштаб (−)"></button>
+          <input type="range" id="tlZoom" min="0" max="100" step="1" value="40" title="Масштаб таймлайна (Ctrl + колесо)">
+          <button class="btn icon ghost" id="btnZoomIn" type="button" title="Увеличить масштаб (+)"></button>
+          <button class="btn icon ghost" id="btnFit" type="button" title="Вписать весь таймлайн в окно"></button>
+        </div>
+      </div>
+      <div class="tl-scroll" id="tlScroll" tabindex="0"></div>
+    </section>
+  </section>
+
+  <!-- ============================== ПРАВАЯ КОЛОНКА ============================== -->
+  <aside class="col col-right">
+    <section class="card" id="cardExport">
+      <div class="card-h"><span class="num">4</span> Экспорт результата</div>
+      <div class="card-b">
+        <div id="exportScope"></div>
+        <div id="formatGrid"></div>
+        <div id="exportOpts" class="opts"></div>
+        <div class="grid2" style="margin-top:8px">
+          <label class="field" style="grid-column:1/-1">Имя файла
+            <input type="text" id="outName" value="jclarity_render" spellcheck="false">
+          </label>
+        </div>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="optOverwrite"> Перезаписать, если файл уже есть</label>
+        <div class="small muted" id="outSummary" style="margin:8px 0"></div>
+        <button class="btn primary big" id="btnRun" type="button">Обработать и сохранить</button>
+        <div id="jobBox" hidden>
+          <div class="progress" id="jobBar"><i></i></div>
+          <div class="row small" style="margin-top:6px">
+            <span class="grow" id="jobText">…</span>
+            <button class="btn xs danger" id="btnCancel" type="button">Отмена</button>
+          </div>
+        </div>
+        <div id="jobErrors"></div>
+      </div>
+    </section>
+
+    <section class="card" id="cardResults">
+      <div class="card-h">Результаты <span class="spacer"></span><button class="btn xs ghost" id="btnRefreshOutputs" type="button">Обновить</button></div>
+      <div class="card-b"><div id="results"><div class="muted small">Пока ничего не сохранено.</div></div></div>
+    </section>
+
+    <section class="card collapsible collapsed" id="cardJson">
+      <div class="card-h">Спецификация конвейера (JSON)</div>
+      <div class="card-b">
+        <textarea id="specJson" class="mono" rows="14" spellcheck="false" style="font-size:12px"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm grow primary" id="btnSpecApply" type="button">Применить</button>
+          <button class="btn sm" id="btnSpecCopy" type="button">Копировать</button>
+        </div>
+        <div class="small muted" style="margin-top:6px">Тот же формат принимают REST API и MCP-инструменты — удобно отдавать ИИ-агенту.</div>
+      </div>
+    </section>
+
+    <section class="card collapsible collapsed" id="cardMcp">
+      <div class="card-h">ИИ-агенты · MCP-сервер</div>
+      <div class="card-b" id="mcpBody"><div class="muted small">Загрузка…</div></div>
+    </section>
+  </aside>
+</main>
+
+<div id="dropOverlay">
+  <div class="drop-box">
+    <div class="drop-icon"></div>
+    <h2>Отпустите, чтобы загрузить</h2>
+    <p>Тип файла определяется автоматически. Фото и видео ляжут на таймлайн подряд.</p>
+    <div class="drop-types">
+      <span class="badge accent">Изображение</span><span class="badge accent">Видео</span>
+      <span class="badge accent">Шейдер .slang / .glsl</span><span class="badge accent">Пайплайн .json</span>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script type="module" src="/static/js/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "name": "cyberpunk_neon",
+  "description": "Киберпанк: призматическая аберрация + свечение + киноплёнка",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "prism",
+      "shader_name": "chromatic_prism.slang",
+      "enabled": true,
+      "params": {
+        "u_strength": 0.02,
+        "u_falloff": 1.4
+      }
+    },
+    {
+      "id": "bloom",
+      "shader_name": "bloom_glow.slang",
+      "enabled": true,
+      "params": {
+        "u_threshold": 0.58,
+        "u_intensity": 1.15,
+        "u_radius": 5.0
+      }
+    },
+    {
+      "id": "grade",
+      "shader_name": "film_grade.slang",
+      "enabled": true,
+      "params": {
+        "u_contrast": 1.2,
+        "u_saturation": 1.25,
+        "u_vignette": 0.35,
+        "u_grain": 0.02
+      }
+    }
+  ],
+  "export": {
+    "format": "png",
+    "output_name": "cyberpunk_neon"
+  }
+}

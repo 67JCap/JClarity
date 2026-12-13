@@ -1,0 +1,38 @@
+{
+  "name": "action_camera_shake",
+  "description": "Динамичная тряска камеры с направленным смазом и лёгким свечением",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "shake",
+      "shader_name": "motion_shake.slang",
+      "enabled": true,
+      "params": {
+        "u_amp": 0.014,
+        "u_freq": 20.0,
+        "u_blur": 0.65
+      }
+    },
+    {
+      "id": "bloom",
+      "shader_name": "bloom_glow.slang",
+      "enabled": true,
+      "params": {
+        "u_threshold": 0.68,
+        "u_intensity": 0.65,
+        "u_radius": 3.5
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "action_camera_shake",
+    "quality_crf": 18
+  }
+}

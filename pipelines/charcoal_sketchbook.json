@@ -1,0 +1,33 @@
+{
+  "name": "charcoal_sketchbook",
+  "description": "Альбомный набросок углём на текстурной бумаге",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720
+  },
+  "passes": [
+    {
+      "id": "sketch",
+      "shader_name": "sketch_charcoal.slang",
+      "enabled": true,
+      "params": {
+        "u_edge": 2.4,
+        "u_paper": [
+          0.94,
+          0.91,
+          0.85
+        ],
+        "u_ink": [
+          0.12,
+          0.11,
+          0.14
+        ]
+      }
+    }
+  ],
+  "export": {
+    "format": "png",
+    "output_name": "charcoal_sketchbook"
+  }
+}

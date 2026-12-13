@@ -1,0 +1,10 @@
+{
+  "name": "crisp_photo",
+  "description": "Резкость + лёгкая киноплёнка для фото. Укажите свой файл в input.path (или перетащите фото в Студию).",
+  "input": { "kind": "auto", "path": "photo.jpg" },
+  "passes": [
+    { "id": "sharp", "shader_name": "sharpen.slang", "params": { "u_amount": 0.9, "u_radius": 1.2 } },
+    { "id": "grade", "shader_name": "film_grade.slang", "params": { "u_contrast": 1.1, "u_saturation": 1.05, "u_vignette": 0.2, "u_grain": 0.0 } }
+  ],
+  "export": { "format": "jpg", "output_name": "crisp_photo", "quality": 92 }
+}

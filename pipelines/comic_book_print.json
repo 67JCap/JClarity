@@ -1,0 +1,35 @@
+{
+  "name": "comic_book_print",
+  "description": "Печатный комикс: постеризация с контуром + полутоновый растр",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720
+  },
+  "passes": [
+    {
+      "id": "comic",
+      "shader_name": "posterize_comic.slang",
+      "enabled": true,
+      "params": {
+        "u_levels": 5.0,
+        "u_edge": 1.4
+      }
+    },
+    {
+      "id": "half",
+      "shader_name": "halftone_print.slang",
+      "enabled": true,
+      "params": {
+        "u_scale": 120.0,
+        "u_angle": 0.52,
+        "u_mix": 0.65,
+        "u_color_mode": true
+      }
+    }
+  ],
+  "export": {
+    "format": "png",
+    "output_name": "comic_book_print"
+  }
+}

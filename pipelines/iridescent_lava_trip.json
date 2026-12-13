@@ -1,0 +1,48 @@
+{
+  "name": "iridescent_lava_trip",
+  "description": "Перламутровый перелив + тёплая лава-лампа с гармоничным преломлением",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 4.0
+  },
+  "passes": [
+    {
+      "id": "oil",
+      "shader_name": "iridescent_oil.slang",
+      "enabled": true,
+      "params": {
+        "u_intensity": 0.45,
+        "u_warp": 0.014,
+        "u_speed": 0.7
+      }
+    },
+    {
+      "id": "lava",
+      "shader_name": "lava_lamp_chill.slang",
+      "enabled": true,
+      "params": {
+        "u_mix": 0.5,
+        "u_refract": 0.028,
+        "u_speed": 0.6,
+        "u_col1": [
+          1.0,
+          0.38,
+          0.52
+        ],
+        "u_col2": [
+          1.0,
+          0.72,
+          0.28
+        ]
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "iridescent_lava_trip",
+    "quality_crf": 18
+  }
+}

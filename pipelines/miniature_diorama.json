@@ -1,0 +1,37 @@
+{
+  "name": "miniature_diorama",
+  "description": "Эффект миниатюры (Tilt-Shift) с сочной цветокоррекцией",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720
+  },
+  "passes": [
+    {
+      "id": "tilt",
+      "shader_name": "vignette_tilt_shift.slang",
+      "enabled": true,
+      "params": {
+        "u_focus_y": 0.5,
+        "u_band": 0.22,
+        "u_blur": 6.0,
+        "u_sat": 1.35
+      }
+    },
+    {
+      "id": "grade",
+      "shader_name": "film_grade.slang",
+      "enabled": true,
+      "params": {
+        "u_contrast": 1.12,
+        "u_saturation": 1.1,
+        "u_vignette": 0.2,
+        "u_grain": 0.0
+      }
+    }
+  ],
+  "export": {
+    "format": "png",
+    "output_name": "miniature_diorama"
+  }
+}

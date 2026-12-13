@@ -1,0 +1,48 @@
+{
+  "name": "aurora_dreamscape",
+  "description": "Пастельное северное сияние с мягким свечением",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 4.0
+  },
+  "passes": [
+    {
+      "id": "aur",
+      "shader_name": "aurora_silk.slang",
+      "enabled": true,
+      "params": {
+        "u_mix": 0.48,
+        "u_speed": 0.7,
+        "u_refract": 0.015,
+        "u_col1": [
+          0.25,
+          0.92,
+          0.78
+        ],
+        "u_col2": [
+          0.65,
+          0.42,
+          0.98
+        ]
+      }
+    },
+    {
+      "id": "bloom",
+      "shader_name": "bloom_glow.slang",
+      "enabled": true,
+      "params": {
+        "u_threshold": 0.62,
+        "u_intensity": 0.7,
+        "u_radius": 5.0
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "aurora_dreamscape",
+    "quality_crf": 18
+  }
+}

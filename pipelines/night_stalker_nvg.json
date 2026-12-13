@@ -1,0 +1,39 @@
+{
+  "name": "night_stalker_nvg",
+  "description": "Камера ночного видения (ПНВ) с лёгкими VHS-помехами",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "nvg",
+      "shader_name": "night_vision.slang",
+      "enabled": true,
+      "params": {
+        "u_gain": 1.7,
+        "u_noise": 0.14,
+        "u_vignette": 0.7
+      }
+    },
+    {
+      "id": "vhs",
+      "shader_name": "vhs_glitch.slang",
+      "enabled": true,
+      "params": {
+        "u_jitter": 0.003,
+        "u_shift": 0.002,
+        "u_noise": 0.05
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "night_stalker_nvg",
+    "preserve_audio": true,
+    "quality_crf": 18
+  }
+}

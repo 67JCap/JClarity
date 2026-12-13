@@ -1,0 +1,10 @@
+{
+  "name": "duotone_poster",
+  "description": "GLSL-дуотон + пикселизация → WebP. Показывает, что Slang и GLSL-шейдеры можно смешивать в одном конвейере.",
+  "input": { "kind": "procedural", "width": 1280, "height": 720 },
+  "passes": [
+    { "id": "px", "shader_name": "pixelate.slang", "params": { "u_block": 6, "u_levels": 0 } },
+    { "id": "duo", "shader_name": "duotone.glsl", "params": { "u_shadow": [0.04, 0.02, 0.22], "u_light": [1.0, 0.78, 0.4], "u_mix": 1.0 } }
+  ],
+  "export": { "format": "webp", "output_name": "duotone_poster", "quality": 90 }
+}

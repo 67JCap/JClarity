@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JClarity — Песочница шейдеров</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%235b8cff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/editor.css">
+  <link rel="stylesheet" href="/static/css/sandbox.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-dot"></span>JClarity <span class="muted" style="font-weight:500">· Песочница</span></a>
+  <nav class="nav">
+    <a href="/">Студия</a>
+    <a class="active" href="/sandbox">Песочница шейдеров</a>
+    <a href="/docs" target="_blank" rel="noopener">API&nbsp;↗</a>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="chipCompile" title="Состояние компиляции">Slang…</span>
+    <span class="chip chip-btn" id="chipHot" title="Горячая перезагрузка">Hot Reload…</span>
+  </div>
+</header>
+
+<main class="sandbox" id="sandbox">
+  <!-- ============================ РЕДАКТОР ============================ -->
+  <section class="pane editor-pane">
+    <div class="toolbar wrap">
+      <div class="shader-picker" id="shaderPicker" style="width:210px">
+        <input type="text" id="shaderInput" placeholder="Открыть шейдер…" autocomplete="off" spellcheck="false" title="Введите имя или описание шейдера">
+        <div class="shader-hints" id="shaderHints" hidden></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn" id="btnNew" type="button">Новый ▾</button>
+        <div class="menu" id="newMenu" hidden></div>
+      </div>
+      <div class="seg" id="langSeg" title="Язык шейдера (определяет расширение файла)">
+        <button data-lang="slang" class="on">Slang</button><button data-lang="glsl">GLSL</button>
+      </div>
+      <input type="text" id="fileName" value="untitled.slang" spellcheck="false" style="width:170px" title="Имя файла в папке shaders/">
+      <button class="btn primary" id="btnSave" type="button" title="Сохранить (Ctrl+S)">Сохранить</button>
+      <button class="btn danger" id="btnDelete" type="button" title="Удалить файл с диска">Удалить</button>
+      <span class="grow"></span>
+      <label class="check" title="Компилировать автоматически при вводе"><input type="checkbox" id="autoCompile" checked> Авто</label>
+      <button class="btn" id="btnCompile" type="button" title="Компилировать (Ctrl+Enter)">Компилировать</button>
+      <a class="btn" id="btnToStudio" href="/" title="Добавить этот шейдер в конвейер студии">В конвейер →</a>
+    </div>
+    <div class="editor-host" id="editorHost"></div>
+    <div class="hsplit" id="hsplit" title="Потяните, чтобы изменить высоту консоли"></div>
+    <div class="console" id="console">
+      <div class="tabs" id="consoleTabs">
+        <button data-tab="diag" class="on">Диагностика<span class="badge err count" id="cntErr" hidden>0</span></button>
+        <button data-tab="glsl">GLSL (WebGL2)</button>
+        <button data-tab="raw">Вывод Slang</button>
+        <button data-tab="uniforms">Uniform-ы</button>
+        <button data-tab="refl">Рефлексия</button>
+        <button data-tab="log">Журнал</button>
+      </div>
+      <div class="console-body" id="consoleBody"></div>
+    </div>
+  </section>
+
+  <div class="vsplit" id="vsplit" title="Потяните, чтобы изменить ширину"></div>
+
+  <!-- ============================ ПРЕВЬЮ ============================ -->
+  <section class="pane preview-pane">
+    <div class="toolbar wrap">
+      <button class="btn icon" id="btnPlay" type="button" title="Пуск / пауза (Пробел)"></button>
+      <button class="btn icon ghost" id="btnReset" type="button" title="Время в 0"></button>
+      <span class="mono small" id="timeLabel" style="min-width:74px">t = 0.00 с</span>
+      <select id="sourceSelect" style="width:190px" title="Что обрабатывать шейдером"></select>
+      <select id="viewSelect" style="width:130px" title="Режим отладки">
+        <option value="result">Результат</option><option value="source">Оригинал</option><option value="split">Сравнение</option>
+        <option value="diff">Разница</option><option value="alpha">Альфа-канал</option><option value="uv">Сетка UV</option>
+      </select>
+      <select id="qualitySelect" style="width:104px" title="Разрешение предпросмотра">
+        <option value="2560">Макс.</option><option value="1280">1280 px</option><option value="640">640 px</option><option value="320">320 px</option>
+      </select>
+      <span class="grow"></span>
+      <button class="btn sm" id="btnInspect" type="button" title="Пиксель-инспектор"></button>
+      <button class="btn sm" id="btnSnap" type="button" title="Сохранить кадр PNG"></button>
+      <input type="file" id="filePick" hidden>
+    </div>
+    <div class="viewport" id="viewport">
+      <canvas id="glCanvas" width="960" height="540"></canvas>
+      <div class="overlay-msg" id="banners"></div>
+      <div class="inspector" id="inspector" hidden></div>
+    </div>
+    <div class="statusline"><span class="mono small muted" id="fpsLabel"></span><span class="grow"></span><span class="small muted">Перетащите фото/видео на окно, чтобы проверить шейдер на своём материале</span></div>
+    <div class="params-panel">
+      <div class="params-h"><b>Параметры (@param)</b><span class="grow"></span><button class="btn xs ghost" id="btnResetParams" type="button">Сбросить всё</button></div>
+      <div class="params-b" id="paramsBody"></div>
+    </div>
+  </section>
+</main>
+
+<div id="dropOverlay">
+  <div class="drop-box">
+    <div class="drop-icon"></div>
+    <h2>Отпустите, чтобы загрузить</h2>
+    <p>Изображение или видео — для проверки шейдера. Файл шейдера (.slang / .glsl) откроется в редакторе.</p>
+  </div>
+</div>
+<div id="toasts"></div>
+<script type="module" src="/static/js/sandbox.js"></script>
+</body>
+</html>

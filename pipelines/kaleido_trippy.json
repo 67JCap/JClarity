@@ -1,0 +1,47 @@
+{
+  "name": "kaleido_trippy",
+  "description": "Психоделический калейдоскоп с плазмой и свечением",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "kal",
+      "shader_name": "kaleidoscope.slang",
+      "enabled": true,
+      "params": {
+        "u_segments": 8.0,
+        "u_speed": 0.4,
+        "u_zoom": 1.1
+      }
+    },
+    {
+      "id": "plasma",
+      "shader_name": "plasma_overlay.glsl",
+      "enabled": true,
+      "params": {
+        "u_speed": 1.0,
+        "u_opacity": 0.25
+      }
+    },
+    {
+      "id": "bloom",
+      "shader_name": "bloom_glow.slang",
+      "enabled": true,
+      "params": {
+        "u_threshold": 0.6,
+        "u_intensity": 0.85,
+        "u_radius": 4.0
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "kaleido_trippy",
+    "quality_crf": 18
+  }
+}

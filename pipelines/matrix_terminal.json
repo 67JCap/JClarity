@@ -1,0 +1,42 @@
+{
+  "name": "matrix_terminal",
+  "description": "Цифровой поток в стиле Матрицы с лёгким ЭЛТ-экраном",
+  "input": {
+    "kind": "procedural",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "duration_sec": 3.0
+  },
+  "passes": [
+    {
+      "id": "mtx",
+      "shader_name": "ascii_matrix.slang",
+      "enabled": true,
+      "params": {
+        "u_cell": 10.0,
+        "u_tint": [
+          0.18,
+          1.0,
+          0.42
+        ],
+        "u_color_mix": 0.12
+      }
+    },
+    {
+      "id": "crt",
+      "shader_name": "crt_retro.slang",
+      "enabled": true,
+      "params": {
+        "u_aberration": 0.002,
+        "u_scanlines": 0.2,
+        "u_curvature": 0.06
+      }
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "output_name": "matrix_terminal",
+    "quality_crf": 18
+  }
+}
