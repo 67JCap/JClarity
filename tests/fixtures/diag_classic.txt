@@ -1,0 +1,2 @@
+/tmp/x/shader.slang(14,5): error 30015: undefined identifier 'foo'
+/tmp/x/shader.slang(20): warning 15000: implicit truncation

@@ -1,0 +1,33 @@
+[server]
+host = "127.0.0.1"
+port = 8420
+hot_reload = true
+
+[compiler]
+# "slangc" — искать в PATH, затем в .tools/slang (туда его ставит install_windows.bat).
+# Можно указать абсолютный путь или переменную окружения JCLARITY_SLANGC_PATH.
+slangc_path = "slangc"
+entry_point = "fragmentMain"
+timeout_sec = 30
+cache = true
+
+[paths]
+shaders_dir = "shaders"
+pipelines_dir = "pipelines"
+uploads_dir = "workspace/uploads"
+outputs_dir = "workspace/outputs"
+cache_dir = "workspace/cache"
+
+[export]
+# "ffmpeg"/"ffprobe" — искать в PATH, затем в .tools/ffmpeg, затем в каталогах WinGet.
+ffmpeg_path = "ffmpeg"
+ffprobe_path = "ffprobe"
+default_fps = 30
+mp4_crf = 18
+max_upload_mb = 8192
+preview_max_dimension = 2560
+
+[mcp]
+enabled = true
+mount_path = "/mcp"
+allow_write = true

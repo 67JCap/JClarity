@@ -1,0 +1,5 @@
+E20001	error	/tmp/x/shader.slang	11	1	11	2	unexpected token
+E20001	span	/tmp/x/shader.slang	11	1	11	2	unexpected '}', expected ';'
+E30015	error	/tmp/x/shader.slang	8	15	8	30	undefined identifier
+E30015	span	/tmp/x/shader.slang	8	15	8	30	undefined identifier 'undefined_thing'.
+39001	warning	/tmp/x/shader.slang	6	13	6	14	implicit truncation

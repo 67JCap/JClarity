@@ -1,0 +1,12 @@
+error[E20001]: unexpected token
+  --> shader.slang:11:1
+   |
+11 | }
+   | ^ unexpected '}', expected ';'
+---'
+error[E30015]: undefined identifier
+ --> shader.slang:8:15
+  |
+8 | float x = undefined_thing * 2.0;
+  |           ^^^^^^^^^^^^^^^ undefined identifier 'undefined_thing'.
+--'
