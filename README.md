@@ -1,6 +1,3 @@
- JClarity
-
-Slang-compiled GLSL shader previewer, multi-layer timeline studio, shader sandbox, and media export pipeline with hot reload and an MCP server.
 
 ## Features
 
